@@ -1,0 +1,105 @@
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+
+    env_file:
+      - .env
+
+    environment:
+      COMPOSER_HOME: /tmp/composer
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_ROOT_PASSWORD: ""
+
+    volumes:
+      - .:/var/www
+      - vendor_data:/var/www/vendor
+      - node_modules_data:/var/www/node_modules
+      - app_storage:/var/www/storage
+
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - toeslagen_network
+
+
+  vite:
+    image: node:22-alpine
+
+    working_dir: /var/www
+
+    init: true
+
+    ports:
+      - "127.0.0.1:${VITE_PORT:-5173}:5173"
+
+    environment:
+      VITE_HOST: 0.0.0.0
+      VITE_PORT: 5173
+      VITE_HMR_HOST: localhost
+      VITE_HMR_CLIENT_PORT: ${VITE_PORT:-5173}
+
+    volumes:
+      - .:/var/www
+      - node_modules_data:/var/www/node_modules
+
+    command: sh -c "npm install --no-audit --no-fund && npm run dev"
+
+    networks:
+      - toeslagen_network
+
+
+  db:
+    image: mysql:8.4
+
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env}
+      MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    networks:
+      - toeslagen_network
+
+
+volumes:
+  mysql_data:
+  app_storage:
+  vendor_data:
+  node_modules_data:
+
+
+networks:
+  toeslagen_network:
+    driver: bridge
