@@ -1,59 +1,214 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Toeslagenproject
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Dit Laravel 12-beroepsproject gebruikt Docker Compose als standaard
+developmentomgeving. Nieuwe groepsleden hebben lokaal alleen Git en Docker
+Desktop (of Docker Engine met Compose v2) nodig. PHP, Composer, Node, npm en
+MySQL/XAMPP draaien in containers.
 
-## About Laravel
+## Eerste keer starten
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Clone de repository en ga naar de Laravel-root:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```sh
+git clone <URL-VAN-DE-REPOSITORY>
+cd Beroepsproject-P7-groep-6/toeslagen-project
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Maak daarna je lokale environmentbestand. Dit bestand wordt door Git genegeerd.
 
-## Learning Laravel
+PowerShell:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```powershell
+Copy-Item .env.example .env
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Linux/macOS:
 
-## Laravel Sponsors
+```sh
+cp .env.example .env
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Start de volledige ontwikkelomgeving:
 
-### Premium Partners
+```sh
+docker compose up --build
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Open http://localhost:8000. De eerste start kan enkele minuten duren doordat
+Docker images en dependencies downloadt. MySQL wordt gecontroleerd voordat
+Laravel start en de Laravel-migraties worden automatisch uitgevoerd.
 
-## Contributing
+De waarden in `.env.example` zijn uitsluitend lokale developmentcredentials.
+Gebruik ze nooit voor productie. Als `.env` al bestaat, behoud dat bestand en
+de bestaande `APP_KEY`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Dagelijks werken
 
-## Code of Conduct
+De Laravel-broncode is vanaf de host gekoppeld aan de app-container. Wijzigingen
+in PHP, Blade, routes en configuratie zijn direct beschikbaar zonder een image
+opnieuw te bouwen. Vite draait als aparte service en ververst frontendwijzigingen
+via HMR op poort 5173.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`vendor` en `node_modules` staan in aparte Docker-volumes. De hostkoppeling kan
+de containerdependencies daardoor niet overschrijven en deze grote mappen komen
+niet op de host terecht. Bij het starten controleert Composer de PHP-packages en
+de Vite-service controleert de npm-packages.
 
-## Security Vulnerabilities
+Normaal starten op de achtergrond:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```sh
+docker compose up -d
+```
 
-## License
+Na wijzigingen aan `Dockerfile`, `composer.lock`, `package-lock.json` of de
+Compose-configuratie bouw je opnieuw:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```sh
+docker compose up --build -d
+```
+
+Status en logs bekijken:
+
+```sh
+docker compose ps
+docker compose logs -f
+docker compose logs -f app
+docker compose logs -f vite
+docker compose logs -f db
+```
+
+Stoppen met behoud van database, storage en dependencies:
+
+```sh
+docker compose down
+```
+
+## Laravel, Composer en npm gebruiken
+
+Voer Artisan in de app-container uit:
+
+```sh
+docker compose exec app php artisan about
+docker compose exec app php artisan migrate
+docker compose exec app php artisan migrate:status
+docker compose exec app php artisan test
+```
+
+Composer is ook in de app-container beschikbaar:
+
+```sh
+docker compose exec app composer install
+docker compose exec app composer require vendor/package
+docker compose exec app composer update vendor/package
+```
+
+Een Composer-opdracht kan `composer.json` en `composer.lock` op de host wijzigen.
+Commit beide bestanden wanneer de dependencywijziging bij het project hoort.
+
+Vite draait standaard mee. Bekijk de Vite-uitvoer met:
+
+```sh
+docker compose logs -f vite
+```
+
+Voer losse npm-opdrachten uit in de Vite-container:
+
+```sh
+docker compose exec vite npm install
+docker compose exec vite npm install package-name
+docker compose exec vite npm run build
+```
+
+Een npm-installatie kan `package.json` en `package-lock.json` op de host wijzigen.
+De map `node_modules` blijft in het Docker-volume.
+
+## Database, migrations en seeders
+
+MySQL is binnen het Docker-netwerk bereikbaar als `db:3306`. De databasepoort
+wordt niet op de host gepubliceerd. Databasegegevens blijven opgeslagen in het
+volume `mysql_data`.
+
+Migraties draaien automatisch bij iedere start. Handmatige opdrachten:
+
+```sh
+docker compose exec app php artisan migrate
+docker compose exec app php artisan db:seed
+docker compose exec app php artisan migrate:fresh --seed
+```
+
+`migrate:fresh --seed` verwijdert alle tabellen en data in de lokale database.
+Gebruik dit alleen wanneer je die lokale gegevens bewust wilt vervangen.
+
+## Poorten en services
+
+| Service | Functie | Adres |
+| --- | --- | --- |
+| `app` | Laravel/PHP 8.2 | http://localhost:8000 |
+| `vite` | Frontend development en HMR | http://localhost:5173 |
+| `db` | MySQL 8.4 | Alleen intern: `db:3306` |
+
+Laravel en MySQL hebben healthchecks. Controleer ze met `docker compose ps`.
+De Laravel-healthpagina staat op http://localhost:8000/up.
+
+Als poort 8000 of 5173 bezet is, pas dan in je lokale `.env` `APP_PORT` of
+`VITE_PORT` aan. Pas bij een andere app-poort ook `APP_URL` aan. HMR verwacht
+standaard `localhost`; voor development vanaf een andere machine moet
+`VITE_HMR_HOST` in de Compose-configuratie passend worden ingesteld.
+
+## Persistente volumes
+
+- `mysql_data` bewaart de MySQL-database.
+- `app_storage` bewaart Laravel-storage, logs en een automatisch gegenereerde
+  lokale APP_KEY wanneer `.env` geen sleutel bevat.
+- `vendor_data` bewaart Composer-packages buiten de host-bindmount.
+- `node_modules_data` bewaart npm-packages buiten de host-bindmount.
+
+Containers stoppen of opnieuw bouwen verwijdert deze data niet. Om bewust alle
+lokale Docker-data van dit project te verwijderen:
+
+```sh
+docker compose down -v
+```
+
+Daarna maakt `docker compose up --build` een volledig nieuwe lokale omgeving.
+Dit verwijdert de lokale database en storage definitief.
+
+## Architectuur
+
+```mermaid
+flowchart LR
+    Browser -->|localhost:8000| App[Laravel app]
+    Browser -->|HMR localhost:5173| Vite[Vite service]
+    App -->|db:3306| DB[MySQL]
+    App --> Storage[(app_storage)]
+    App --> Vendor[(vendor_data)]
+    Vite --> Modules[(node_modules_data)]
+    DB --> Database[(mysql_data)]
+```
+
+De Dockerfile blijft zelfstandig een complete image bouwen. De eerste stage
+bouwt de frontend met Node; de tweede stage installeert PHP- en Composer-packages
+en bevat de gebouwde assets. Compose legt voor development de broncode over die
+image heen en start daarnaast Vite.
+
+## Veelvoorkomende problemen
+
+**Docker-engine niet bereikbaar:** start Docker Desktop en controleer dat
+Linux-containers actief zijn.
+
+**Poort is al bezet:** wijzig `APP_PORT` of `VITE_PORT` in `.env` en start de
+services opnieuw.
+
+**Frontend laadt niet:** controleer `docker compose logs vite` en controleer of
+poort 5173 bereikbaar is. Start zo nodig `docker compose up -d vite`.
+
+**Dependencies lopen achter:** voer `docker compose exec app composer install`
+of `docker compose exec vite npm install` uit.
+
+**MySQL meldt access denied nadat credentials zijn aangepast:** een bestaand
+MySQL-volume behoudt de oorspronkelijke gebruiker en wachtwoorden. Herstel de
+oude lokale waarden of reset bewust alle volumes met `docker compose down -v`.
+
+Aanvullende opdrachtinformatie staat in
+[docs/INVENTARISATIE.md](docs/INVENTARISATIE.md) en eerdere testresultaten in
+[docs/VERIFICATIE.md](docs/VERIFICATIE.md).

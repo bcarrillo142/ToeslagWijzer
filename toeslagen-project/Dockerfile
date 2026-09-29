@@ -1,3 +1,11 @@
+FROM node:22-alpine AS assets
+
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
 FROM php:8.2-cli
 
 WORKDIR /var/www
@@ -22,6 +30,14 @@ COPY . .
 
 RUN composer dump-autoload
 
+COPY --from=assets /build/public/build ./public/build
+RUN chmod +x docker/entrypoint.sh \
+    && ln -s /var/www/storage/app/public /var/www/public/storage \
+    && chown -R www-data:www-data storage bootstrap/cache vendor
+
+USER www-data
+
 EXPOSE 8000
 
+ENTRYPOINT ["sh", "docker/entrypoint.sh"]
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
