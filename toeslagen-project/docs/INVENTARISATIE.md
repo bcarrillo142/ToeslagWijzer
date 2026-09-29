@@ -2,13 +2,25 @@
 
 ## Projectscan
 
-Dit is het toeslagenproject van beroepsproject P7, groep 6. De Laravel-root is
-`toeslagen-project/`: daar staan `artisan` en `composer.json`. De huidige code
-bevat nog de Laravel-welkomstpagina op `/`, een User-model en de standaard
-database-migraties. Concrete toeslagenberekeningen, doelgroepen, loginpagina's
-en gebruikersprocessen zijn nog niet uitgewerkt in deze code. Deze oplevering
-maakt de bestaande applicatie reproduceerbaar met Docker; zij voegt geen
-toeslagenfunctionaliteit toe.
+Dit is het toeslagenproject van beroepsproject P7, groep 6. Het doel is een
+webapplicatie in Laravel te ontwikkelen binnen het domein toeslagen. De huidige
+repository vormt daarvoor de technische basis en maakt de applicatie
+reproduceerbaar en gezamenlijk ontwikkelbaar met Docker.
+
+De Laravel-root is `toeslagen-project/`: daar staan `artisan` en
+`composer.json`. De huidige code bevat de Laravel-welkomstpagina op `/`, een
+User-model, een UserFactory, een DatabaseSeeder met een testgebruiker en de
+standaard database-migraties voor gebruikers, cache, sessies en jobs. Daarmee
+zijn een webinterface, gebruikersgegevens en databaseopslag aantoonbaar als
+basisfunctionaliteit aanwezig.
+
+Concrete typen gebruikers of gebruikersrollen zijn in de huidige code en
+documentatie nog niet vastgelegd. Ook concrete toeslagenberekeningen,
+aanvraagprocessen en andere domeinfunctionaliteit zijn nog niet aantoonbaar
+uitgewerkt. Daarom worden die hier niet als bestaande of geplande
+kernfunctionaliteit genoemd. De huidige ontwikkelfase richt zich aantoonbaar op
+de technische Laravel-basis, gebruikersdata, persistente opslag en een gedeelde
+Docker-developmentomgeving.
 
 ### Architectuur en afhankelijkheden
 
@@ -33,11 +45,13 @@ bereikbare databasehost nodig. Het bestaande Composer-setupscript doet deze
 stappen deels automatisch, maar genereert ook een sleutel en is daarom niet
 gebruikt op de bestaande configuratie.
 
-In Docker bouwt Node de CSS/JS; een aparte Vite-service levert HMR tijdens development. De PHP-image installeert Composer-packages en
-de pdo_mysql- en zip-extensies. De app start pas na een geslaagde databasecheck.
+In Docker bouwt Node de CSS/JS; een aparte Vite-service levert HMR tijdens
+development. De PHP-image installeert Composer-packages en de pdo_mysql- en
+zip-extensies. De app start pas na een geslaagde databasecheck.
 Het entrypoint voert migraties uit en start de Laravel development-server.
-De publieke storage-link wordt tijdens de image-build gemaakt. Voor de huidige welkomstpagina is geen seeddata
-nodig. De bestaande DatabaseSeeder maakt optioneel een testgebruiker.
+De publieke storage-link wordt tijdens de image-build gemaakt. Voor de huidige
+welkomstpagina is geen seeddata nodig. De bestaande DatabaseSeeder maakt
+optioneel een testgebruiker.
 
 ### Poorten, configuratie en data
 

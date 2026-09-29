@@ -10,7 +10,7 @@ MySQL/XAMPP draaien in containers.
 Clone de repository en ga naar de Laravel-root:
 
 ```sh
-git clone <URL-VAN-DE-REPOSITORY>
+git clone https://gitlabsrv05.stichtingpraktijkleren.nl/oitsdo24u/beroepsproject_p7/Beroepsproject-P7-groep-6.git
 cd Beroepsproject-P7-groep-6/toeslagen-project
 ```
 
@@ -41,6 +41,37 @@ Laravel start en de Laravel-migraties worden automatisch uitgevoerd.
 De waarden in `.env.example` zijn uitsluitend lokale developmentcredentials.
 Gebruik ze nooit voor productie. Als `.env` al bestaat, behoud dat bestand en
 de bestaande `APP_KEY`.
+
+## Smoke test
+
+Controleer na het starten stap voor stap of de Docker-omgeving werkt.
+
+1. Open http://localhost:8000. De Laravel-pagina moet zonder foutmelding laden.
+2. Open http://localhost:8000/up. Deze healthpagina moet bereikbaar zijn.
+3. Bekijk de status van de services:
+
+   ```sh
+   docker compose ps
+   ```
+
+   Het verwachte resultaat is:
+
+   - `app` staat op `Up` en `healthy`;
+   - `db` staat op `Up` en `healthy`;
+   - `vite` staat op `Up` en publiceert poort 5173.
+
+4. Controleer de Laravel-migraties:
+
+   ```sh
+   docker compose exec app php artisan migrate:status
+   ```
+
+   De migraties voor users, cache en jobs moeten in de kolom `Status` als
+   `Ran` worden weergegeven.
+
+Als een service niet draait of niet healthy wordt, bekijk dan de logs met
+`docker compose logs -f app`, `docker compose logs -f db` of
+`docker compose logs -f vite`.
 
 ## Dagelijks werken
 

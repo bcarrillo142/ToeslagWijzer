@@ -15,7 +15,7 @@ Docker- en Laravel-commando's vanuit die map uit.
 Clone de repository en open de Laravel-root:
 
 ```sh
-git clone <URL-VAN-DE-REPOSITORY>
+git clone https://gitlabsrv05.stichtingpraktijkleren.nl/oitsdo24u/beroepsproject_p7/Beroepsproject-P7-groep-6.git
 cd Beroepsproject-P7-groep-6/toeslagen-project
 ```
 
