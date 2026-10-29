@@ -30,6 +30,10 @@ class User extends Authenticatable
         'household_size',
     ];
 
+    public const ROLE_USER = 'user';
+    public const ROLE_MEDEWERKER = 'medewerker';
+    public const ROLE_ADMIN = 'admin';
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -67,4 +71,18 @@ class User extends Authenticatable
     {
         return $this->hasMany(ToeslagRequest::class);
     }
+
+    public function reviewedRequests(): HasMany
+    {
+        return $this->hasMany(ToeslagRequest::class, 'reviewed_by');
+    }
+
+    public function requestMessages(): HasMany
+    {
+        return $this->hasMany(ToeslagRequestMessage::class, 'sender_id');
+    }
+
+    public function isBurger(): bool { return $this->role === self::ROLE_USER; }
+    public function isMedewerker(): bool { return $this->role === self::ROLE_MEDEWERKER; }
+    public function isAdmin(): bool { return $this->role === self::ROLE_ADMIN; }
 }

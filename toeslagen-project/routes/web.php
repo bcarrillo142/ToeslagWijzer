@@ -6,6 +6,10 @@ use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CalculationController;
 use App\Http\Controllers\ToeslagRequestController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MedewerkerRequestController;
+use App\Http\Controllers\RequestMessageController;
+use App\Http\Controllers\AdminController;
 
 Route::view('/', 'homepage')->name('home');
 
@@ -18,9 +22,7 @@ Route::middleware('guest')->group(function (): void {
 
 Route::post('/uitloggen', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::get('/dashboard', function () {
-    return view('dashboard', ['calculations' => request()->user()->calculations()->latest()->take(3)->get()]);
-})->middleware('auth')->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware('auth')->name('dashboard');
 Route::middleware('auth')->group(function (): void {
     Route::get('/mijn-gegevens', [ProfileController::class, 'edit'])->name('mijn-gegevens');
     Route::put('/mijn-gegevens', [ProfileController::class, 'update'])->name('mijn-gegevens.update');
@@ -54,4 +56,22 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/nieuwe-aanvraag', [ToeslagRequestController::class, 'store'])->name('aanvragen.store');
     Route::get('/mijn-aanvragen', [ToeslagRequestController::class, 'index'])->name('aanvragen.index');
     Route::get('/aanvraagdetails/{id}', [ToeslagRequestController::class, 'show'])->name('aanvragen.details');
+    Route::post('/aanvraagdetails/{toeslagRequest}/berichten', [RequestMessageController::class, 'store'])->name('aanvragen.berichten.store');
+});
+
+Route::middleware(['auth', 'role:medewerker'])->prefix('medewerker')->name('medewerker.')->group(function (): void {
+    Route::get('/', [MedewerkerRequestController::class, 'dashboard'])->name('dashboard');
+    Route::get('/aanvragen', [MedewerkerRequestController::class, 'index'])->name('aanvragen.index');
+    Route::get('/aanvragen/{toeslagRequest}', [MedewerkerRequestController::class, 'show'])->name('aanvragen.show');
+    Route::put('/aanvragen/{toeslagRequest}', [MedewerkerRequestController::class, 'update'])->name('aanvragen.update');
+    Route::post('/aanvragen/{toeslagRequest}/informatie-verzoeken', [MedewerkerRequestController::class, 'requestInformation'])->name('aanvragen.informatie.store');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('beheer')->name('beheer.')->group(function (): void {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/gebruikers', [AdminController::class, 'users'])->name('gebruikers.index');
+    Route::put('/gebruikers/{user}/rol', [AdminController::class, 'updateRole'])->name('gebruikers.rol.update');
+    Route::get('/aanvragen', [AdminController::class, 'requests'])->name('aanvragen.index');
+    Route::get('/toeslagen', [AdminController::class, 'allowanceInformation'])->name('toeslagen.index');
+    Route::put('/toeslagen/{allowanceInformation}', [AdminController::class, 'updateAllowanceInformation'])->name('toeslagen.update');
 });

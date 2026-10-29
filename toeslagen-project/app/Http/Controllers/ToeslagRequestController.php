@@ -42,6 +42,8 @@ class ToeslagRequestController extends Controller
     public function show(Request $request, int $id): View
     {
         $toeslagRequest = $request->user()->toeslagRequests()->findOrFail($id);
+        $toeslagRequest->load('messages.sender', 'reviewer');
+
         return view('aanvraagdetails', compact('toeslagRequest'));
     }
 }

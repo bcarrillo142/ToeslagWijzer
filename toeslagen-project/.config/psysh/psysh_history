@@ -1,0 +1,10 @@
+config('database.default');
+DB::connection()->getDatabaseName();
+App\Models\User::count();
+App\Models\User::count();
+App\Models\User::count();
+config('database.default');
+DB::connection()->getDatabaseName();
+App\Models\User::count();
+App\Models\User::count();
+App\Models\User::count();
