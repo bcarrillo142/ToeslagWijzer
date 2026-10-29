@@ -10,40 +10,101 @@ Alleen Git en Docker Desktop (of Docker Engine met Compose v2) zijn nodig.
 De Laravel-root staat in [`toeslagen-project/`](toeslagen-project/). Voer alle
 Docker- en Laravel-commando's vanuit die map uit.
 
-## Snel starten
+## Stap voor stap starten in VS Code (Windows)
 
-Clone de repository en open de Laravel-root:
+### Stap 1: Start Docker Desktop
 
-```sh
-git clone https://gitlabsrv05.stichtingpraktijkleren.nl/oitsdo24u/beroepsproject_p7/Beroepsproject-P7-groep-6.git
-cd Beroepsproject-P7-groep-6/toeslagen-project
-```
+Open **Docker Desktop** via het Windows-startmenu. Wacht totdat Docker aangeeft
+dat de engine draait. Gebruik Linux-containers.
 
-Maak een lokale `.env` op basis van het voorbeeld.
+Je hoeft PHP, Composer, Node, npm of MySQL niet apart te installeren.
 
-PowerShell:
+### Stap 2: Open het project in VS Code
+
+Open in VS Code de map **Beroepsproject-P7-groep-6** via **File > Open Folder**.
+Heb je het project al geopend? Dan kun je direct naar stap 3.
+
+### Stap 3: Open de terminal en ga naar de projectmap
+
+Kies in VS Code **Terminal > New Terminal**. Gebruik een PowerShell-terminal.
+Voer vanuit de repositorymap dit commando uit:
 
 ```powershell
-Copy-Item .env.example .env
+cd toeslagen-project
 ```
 
-Linux/macOS:
+Staat je terminal al in `toeslagen-project`? Dan hoef je dit commando niet opnieuw
+uit te voeren. Alle volgende commando's voer je vanuit die map uit.
 
-```sh
-cp .env.example .env
+### Stap 4: Maak het configuratiebestand aan
+
+Voer dit commando uit. Het kopieert de voorbeeldconfiguratie alleen als `.env`
+nog niet bestaat, zodat je bestaande instellingen behouden blijven:
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Start daarna de ontwikkelomgeving:
+### Stap 5: Start het project
 
-```sh
-docker compose up --build
+```powershell
+docker compose up --build -d
 ```
 
-Open vervolgens http://localhost:8000.
+De eerste start kan enkele minuten duren: Docker downloadt de benodigde images
+en dependencies en bouwt de applicatie. Met `-d` blijven de containers op de
+achtergrond draaien, ook als je de terminal sluit.
 
-Bij de eerste start worden de benodigde images en dependencies gedownload.
-Docker start Laravel, Vite en MySQL. De database wordt gecontroleerd en de
-Laravel-migraties worden automatisch uitgevoerd.
+Laravel, MySQL en Vite starten automatisch mee. De database-migraties worden
+ook automatisch uitgevoerd. Je hoeft dus geen apart `php artisan serve` of
+`npm run dev` te starten.
+
+### Stap 6: Open de website
+
+Ga in je browser naar **http://localhost:8000**.
+
+Controleer eventueel de status met:
+
+```powershell
+docker compose ps
+```
+
+De services `app`, `db` en `vite` moeten draaien. Bij `app` en `db` verschijnt
+na het opstarten de status `healthy`.
+
+### De volgende keer starten
+
+Start Docker Desktop, open een terminal in `toeslagen-project` en voer uit:
+
+```powershell
+docker compose up -d
+```
+
+Open daarna opnieuw http://localhost:8000.
+
+### Het project stoppen
+
+Voer vanuit `toeslagen-project` uit:
+
+```powershell
+docker compose down
+```
+
+Je database en opgeslagen bestanden blijven behouden.
+
+### De website opent niet
+
+- Controleer of Docker Desktop draait.
+- Controleer of je terminal in `toeslagen-project` staat.
+- Wacht bij de eerste start even totdat de services klaar zijn.
+- Bekijk de foutmeldingen met:
+
+```powershell
+docker compose logs -f
+```
+
+Met `Ctrl+C` stop je het volgen van de logs; de containers blijven draaien.
+Meer oplossingen staan in [de ontwikkelhandleiding](toeslagen-project/README.md#veelvoorkomende-problemen).
 
 ## Services
 

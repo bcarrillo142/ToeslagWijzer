@@ -7,6 +7,9 @@ MySQL/XAMPP draaien in containers.
 
 ## Eerste keer starten
 
+Werk je op Windows met VS Code? Volg dan de
+[stap-voor-staphandleiding in de hoofd-README](../README.md#stap-voor-stap-starten-in-vs-code-windows).
+
 Clone de repository en ga naar de Laravel-root:
 
 ```sh
@@ -242,4 +245,5 @@ oude lokale waarden of reset bewust alle volumes met `docker compose down -v`.
 
 Aanvullende opdrachtinformatie staat in
 [docs/INVENTARISATIE.md](docs/INVENTARISATIE.md) en eerdere testresultaten in
-[docs/VERIFICATIE.md](docs/VERIFICATIE.md).
+[docs/VERIFICATIE.md](docs/VERIFICATIE.md). De fase-5-testen, beveiligingskeuzes
+en officiële bronnen staan in [docs/FASE-5.md](docs/FASE-5.md).
