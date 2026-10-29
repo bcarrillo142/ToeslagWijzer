@@ -1,0 +1,1 @@
+<x-layout title="Veelgestelde vragen"><x-page-heading title="Waar kunnen we u mee helpen?" intro="Antwoorden over toeslagen, uw gegevens en het gebruik van ToeslagWijzer." label="Veelgestelde vragen" /><section class="section"><div class="container narrow"><x-faq-list :items="$faqs" /></div></section></x-layout>

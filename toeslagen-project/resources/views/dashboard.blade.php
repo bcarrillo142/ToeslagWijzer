@@ -1,0 +1,8 @@
+<x-layout title="Mijn overzicht">
+    <x-page-heading title="Uw overzicht, op één plek" intro="Welkom {{ auth()->user()->name }}. Bekijk uw gegevens, proefberekeningen en interne aanvragen." label="Mijn overzicht" />
+    <section class="section"><div class="container">
+        @if(session('success'))<div class="flash flash-success">{{ session('success') }}</div>@endif
+        <div class="dashboard-grid"><section class="card"><h2>Mijn gegevens</h2><x-empty-state title="Profiel beheren">Pas uw persoonlijke gegevens aan voor uw voorbereiding.</x-empty-state><a class="text-link" href="{{ route('mijn-gegevens') }}">Profiel bekijken →</a></section><section class="card"><h2>Mijn proefberekeningen</h2>@if($calculations->isEmpty())<x-empty-state title="Nog geen berekeningen">Start een proefberekening om uw invoer op te slaan.</x-empty-state>@else<ul class="compact-list">@foreach($calculations as $calculation)<li><a href="{{ route('proefberekening.resultaat', $calculation) }}">{{ config("toeslagen.allowances.{$calculation->allowance_slug}.name") }} · {{ $calculation->benefit_year }}</a></li>@endforeach</ul>@endif<a class="text-link" href="{{ route('proefberekening') }}">Nieuwe berekening →</a></section><section class="card"><h2>Mijn aanvragen</h2><x-empty-state title="Interne aanvragen">Bereid een aanvraag voor binnen dit schoolproject.</x-empty-state><a class="text-link" href="{{ route('aanvragen.index') }}">Aanvragen bekijken →</a></section></div>
+        <div class="section-heading"><h2>Ontdek de toeslagen</h2><a class="text-link" href="{{ route('toeslagenoverzicht') }}">Bekijk alles →</a></div><div class="card-grid">@foreach($allowances as $slug => $item)<x-allowance-card :slug="$slug" :item="$item" />@endforeach</div>
+    </div></section>
+</x-layout>
