@@ -14,7 +14,7 @@ class ToeslagRequestPolicy
 
     public function review(User $user, ToeslagRequest $toeslagRequest): bool
     {
-        return $user->isMedewerker() && ! in_array($toeslagRequest->status, [ToeslagRequest::STATUS_AANVULLENDE_INFORMATIE, ToeslagRequest::STATUS_GOEDGEKEURD, ToeslagRequest::STATUS_AFGEWEZEN], true);
+        return ($user->isMedewerker() || $user->isAdmin()) && ! in_array($toeslagRequest->status, [ToeslagRequest::STATUS_AANVULLENDE_INFORMATIE, ToeslagRequest::STATUS_GOEDGEKEURD, ToeslagRequest::STATUS_AFGEWEZEN], true);
     }
 
     public function respond(User $user, ToeslagRequest $toeslagRequest): bool

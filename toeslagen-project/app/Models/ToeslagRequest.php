@@ -14,11 +14,13 @@ class ToeslagRequest extends Model
     public const STATUS_GOEDGEKEURD = 'goedgekeurd';
     public const STATUS_AFGEWEZEN = 'afgewezen';
 
-    protected $fillable = ['allowance_slug', 'benefit_year', 'status', 'data', 'submitted_at', 'reviewed_by', 'reviewed_at', 'review_note'];
-    protected function casts(): array { return ['data' => 'array', 'benefit_year' => 'integer', 'submitted_at' => 'datetime', 'reviewed_at' => 'datetime']; }
+    protected $fillable = ['calculation_id', 'allowance_slug', 'benefit_year', 'calculation_year', 'status', 'eligibility_status', 'estimated_monthly_amount', 'estimated_period_amount', 'payment_frequency', 'data', 'submitted_at', 'reviewed_by', 'reviewed_at', 'review_note'];
+    protected function casts(): array { return ['data' => 'array', 'benefit_year' => 'integer', 'calculation_year' => 'integer', 'submitted_at' => 'datetime', 'reviewed_at' => 'datetime', 'estimated_monthly_amount' => 'decimal:2', 'estimated_period_amount' => 'decimal:2']; }
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function reviewer(): BelongsTo { return $this->belongsTo(User::class, 'reviewed_by'); }
     public function messages(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(ToeslagRequestMessage::class)->oldest(); }
+    public function calculation(): BelongsTo { return $this->belongsTo(Calculation::class); }
+    public function statusHistory(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(ToeslagRequestStatusHistory::class)->latest(); }
 
     public static function statuses(): array
     {
@@ -37,7 +39,7 @@ class ToeslagRequest extends Model
             self::STATUS_CONCEPT => $status === self::STATUS_INGEDIEND,
             self::STATUS_INGEDIEND => in_array($status, [self::STATUS_IN_BEHANDELING, self::STATUS_AANVULLENDE_INFORMATIE], true),
             self::STATUS_IN_BEHANDELING => in_array($status, [self::STATUS_AANVULLENDE_INFORMATIE, self::STATUS_GOEDGEKEURD, self::STATUS_AFGEWEZEN], true),
-            self::STATUS_AANVULLENDE_INFORMATIE => $status === self::STATUS_INGEDIEND,
+            self::STATUS_AANVULLENDE_INFORMATIE => $status === self::STATUS_IN_BEHANDELING,
             default => false,
         };
     }

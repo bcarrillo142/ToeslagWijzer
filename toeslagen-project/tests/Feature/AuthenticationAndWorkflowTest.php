@@ -61,14 +61,17 @@ class AuthenticationAndWorkflowTest extends TestCase
     {
         $user = User::factory()->create();
         $this->actingAs($user)->post(route('proefberekening.store'), [
-            'allowance_slug' => 'huurtoeslag', 'income' => 24000, 'partner_income' => 0, 'rent' => 650,
+            'allowance_slug' => 'huurtoeslag', 'benefit_year' => 2026, 'income' => 24000, 'partner_income' => 0,
+            'assets' => 0, 'partner_assets' => 0, 'has_partner' => 0, 'lives_in_netherlands' => 1,
+            'age' => 30, 'rent' => 650, 'household_size' => 1, 'independent_home' => 1, 'rental_agreement' => 1, 'has_child' => 0,
         ])->assertRedirect();
         $this->assertDatabaseHas('calculations', ['user_id' => $user->id, 'allowance_slug' => 'huurtoeslag']);
 
+        $calculation = $user->calculations()->latest()->firstOrFail();
         $this->actingAs($user)->post(route('aanvragen.store'), [
-            'allowance_slug' => 'zorgtoeslag', 'contact_preference' => 'email', 'notes' => 'Testaanvraag',
+            'calculation_id' => $calculation->id, 'allowance_slug' => 'huurtoeslag', 'contact_preference' => 'email', 'notes' => 'Testaanvraag',
         ])->assertRedirect();
-        $this->assertDatabaseHas('toeslag_requests', ['user_id' => $user->id, 'allowance_slug' => 'zorgtoeslag']);
+        $this->assertDatabaseHas('toeslag_requests', ['user_id' => $user->id, 'allowance_slug' => 'huurtoeslag', 'calculation_id' => $calculation->id]);
     }
 
     public function test_user_cannot_view_another_users_request(): void

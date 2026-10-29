@@ -1,16 +1,1 @@
-<x-layout title="Nieuwe aanvraag">
-    <x-page-heading title="Nieuwe interne aanvraag" intro="Bereid uw aanvraag voor binnen de veilige oefenomgeving van ToeslagWijzer." label="Aanvragen" />
-    <section class="section"><div class="container narrow">
-        <x-notice title="Dit is geen aanvraag bij de overheid"><p>Een aanvraag in dit schoolproject wordt niet naar Dienst Toeslagen of de Belastingdienst gestuurd.</p></x-notice>
-        @if($errors->any())<div class="flash flash-error"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-        <div class="card form-card"><div class="step-label">Stap 1 · Aanvraaggegevens</div><h2>Wat wilt u voorbereiden?</h2>
-            <form class="form-grid" method="POST" action="{{ route('aanvragen.store') }}">
-                @csrf
-                <label>Toeslag<select name="allowance_slug" required><option value="">Kies een toeslag</option>@foreach($allowances as $slug => $item)<option value="{{ $slug }}" @selected(request('toeslag') === $slug || old('allowance_slug') === $slug)>{{ $item['name'] }}</option>@endforeach</select></label>
-                <label>Voorkeur voor contact<input type="email" value="{{ auth()->user()->email }}" disabled><input type="hidden" name="contact_preference" value="email"><span class="small">We gebruiken uw account-e-mailadres.</span></label>
-                <label>Opmerking (optioneel)<textarea name="notes" rows="4" maxlength="2000" placeholder="Welke informatie wilt u voorbereiden?">{{ old('notes') }}</textarea></label>
-                <button class="button button-primary" type="submit">Aanvraag opslaan</button>
-            </form>
-        </div>
-    </div></section>
-</x-layout>
+<x-layout title="Interne aanvraag"><x-page-heading title="Interne aanvraag indienen" intro="Deze aanvraag wordt alleen binnen ToeslagWijzer opgeslagen." label="Aanvragen" /><section class="section"><div class="container narrow"><x-notice title="Educatieve simulatie"><p>Deze aanvraag gaat niet naar Dienst Toeslagen en is geen officiële aanvraag.</p></x-notice>@if($errors->any())<div class="flash flash-error"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif @if($calculation)<div class="card detail-card"><h2>{{ config("toeslagen.allowances.{$calculation->allowance_slug}.name") }}</h2><p><strong>Indicatie:</strong> € {{ number_format((float) $calculation->estimated_monthly_amount, 2, ',', '.') }} per maand</p><p><strong>Toeslagjaar:</strong> {{ $calculation->benefit_year }}</p></div><div class="card form-card"><form class="form-grid" method="POST" action="{{ route('aanvragen.store') }}">@csrf<input type="hidden" name="calculation_id" value="{{ $calculation->id }}"><input type="hidden" name="allowance_slug" value="{{ $calculation->allowance_slug }}"><input type="hidden" name="contact_preference" value="email"><label>Opmerking voor de medewerker (optioneel)<textarea name="notes" rows="4" maxlength="2000">{{ old('notes') }}</textarea></label><button class="button button-primary" type="submit">Aanvraag indienen</button></form></div>@else<div class="empty-panel"><x-empty-state title="Eerst een berekening uitvoeren">Voor een nieuwe interne aanvraag is een volledige indicatieve berekening nodig.</x-empty-state><a class="button button-primary" href="{{ route('proefberekening') }}">Start proefberekening</a></div>@endif</div></section></x-layout>

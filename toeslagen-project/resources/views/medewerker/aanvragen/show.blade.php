@@ -19,6 +19,8 @@
                         <dt>Burger</dt><dd>{{ $toeslagRequest->user->name }}</dd>
                         <dt>Contact</dt><dd>{{ $toeslagRequest->user->email }}</dd>
                         <dt>Toeslagjaar</dt><dd>{{ $toeslagRequest->benefit_year }}</dd>
+                        <dt>Indicatief bedrag</dt><dd>@if($toeslagRequest->estimated_monthly_amount !== null)€ {{ number_format((float) $toeslagRequest->estimated_monthly_amount, 2, ',', '.') }} per maand @else Geen betrouwbaar bedrag beschikbaar. @endif</dd>
+                        <dt>Beoordeling berekening</dt><dd>{{ str_replace('_', ' ', $toeslagRequest->eligibility_status ?? 'onbekend') }}</dd>
                         <dt>Ingediend</dt><dd>{{ $toeslagRequest->submitted_at?->format('d-m-Y H:i') }}</dd>
                         <dt>Opmerking</dt><dd>{{ data_get($toeslagRequest->data, 'notes') ?: 'Geen opmerking toegevoegd.' }}</dd>
                     </dl>

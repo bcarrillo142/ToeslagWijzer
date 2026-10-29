@@ -59,7 +59,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/aanvraagdetails/{toeslagRequest}/berichten', [RequestMessageController::class, 'store'])->name('aanvragen.berichten.store');
 });
 
-Route::middleware(['auth', 'role:medewerker'])->prefix('medewerker')->name('medewerker.')->group(function (): void {
+Route::middleware(['auth', 'role:medewerker,admin'])->prefix('medewerker')->name('medewerker.')->group(function (): void {
     Route::get('/', [MedewerkerRequestController::class, 'dashboard'])->name('dashboard');
     Route::get('/aanvragen', [MedewerkerRequestController::class, 'index'])->name('aanvragen.index');
     Route::get('/aanvragen/{toeslagRequest}', [MedewerkerRequestController::class, 'show'])->name('aanvragen.show');

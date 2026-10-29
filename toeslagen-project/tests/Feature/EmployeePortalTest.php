@@ -40,7 +40,7 @@ class EmployeePortalTest extends TestCase
         $this->assertDatabaseHas('toeslag_request_messages', ['toeslag_request_id' => $request->id, 'sender_id' => $employee->id]);
 
         $this->actingAs($citizen)->post(route('aanvragen.berichten.store', $request), ['body' => 'Hierbij de gevraagde aanvulling.'])->assertRedirect();
-        $this->assertDatabaseHas('toeslag_requests', ['id' => $request->id, 'status' => ToeslagRequest::STATUS_INGEDIEND]);
+        $this->assertDatabaseHas('toeslag_requests', ['id' => $request->id, 'status' => ToeslagRequest::STATUS_IN_BEHANDELING]);
         $this->assertDatabaseHas('toeslag_request_messages', ['toeslag_request_id' => $request->id, 'sender_id' => $citizen->id]);
     }
 
