@@ -16,6 +16,10 @@ Route::view('/', 'homepage')->name('home');
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::get('/wachtwoord-vergeten', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/wachtwoord-vergeten', [AuthController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/wachtwoord-reset/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/wachtwoord-reset', [AuthController::class, 'resetPassword'])->name('password.update');
     Route::get('/registreren', [AuthController::class, 'showRegister'])->name('registreren');
     Route::post('/registreren', [AuthController::class, 'register'])->name('registreren.store');
 });
@@ -57,6 +61,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/mijn-aanvragen', [ToeslagRequestController::class, 'index'])->name('aanvragen.index');
     Route::get('/aanvraagdetails/{id}', [ToeslagRequestController::class, 'show'])->name('aanvragen.details');
     Route::post('/aanvraagdetails/{toeslagRequest}/berichten', [RequestMessageController::class, 'store'])->name('aanvragen.berichten.store');
+    Route::put('/aanvraagdetails/{id}/annuleren', [ToeslagRequestController::class, 'cancel'])->name('aanvragen.annuleren');
+    Route::delete('/aanvraagdetails/{id}', [ToeslagRequestController::class, 'destroy'])->name('aanvragen.destroy');
 });
 
 Route::middleware(['auth', 'role:medewerker,admin'])->prefix('medewerker')->name('medewerker.')->group(function (): void {
@@ -71,6 +77,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('beheer')->name('beheer.')->gr
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/gebruikers', [AdminController::class, 'users'])->name('gebruikers.index');
     Route::put('/gebruikers/{user}/rol', [AdminController::class, 'updateRole'])->name('gebruikers.rol.update');
+    Route::put('/gebruikers/{user}/blokkeren', [AdminController::class, 'toggleBlocked'])->name('gebruikers.blokkeren');
+    Route::delete('/gebruikers/{user}', [AdminController::class, 'destroyUser'])->name('gebruikers.destroy');
     Route::get('/aanvragen', [AdminController::class, 'requests'])->name('aanvragen.index');
     Route::get('/toeslagen', [AdminController::class, 'allowanceInformation'])->name('toeslagen.index');
     Route::put('/toeslagen/{allowanceInformation}', [AdminController::class, 'updateAllowanceInformation'])->name('toeslagen.update');
