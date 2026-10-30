@@ -28,6 +28,7 @@ class User extends Authenticatable
         'city',
         'annual_income',
         'household_size',
+        'is_blocked',
     ];
 
     public const ROLE_USER = 'user';
@@ -54,6 +55,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_blocked' => 'boolean',
         ];
     }
 

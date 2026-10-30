@@ -11,6 +11,7 @@
             <label class="choice"><input type="checkbox" name="remember" value="1"> Ingelogd blijven op dit apparaat</label>
             <button class="button button-primary" type="submit">Inloggen</button>
         </form>
+        <p class="form-footnote"><a class="text-link" href="{{ route('password.request') }}">Wachtwoord vergeten?</a></p>
         <p class="form-footnote">Nog geen account? <a class="text-link" href="{{ route('registreren') }}">Registreren</a></p>
     </div></section>
 </x-layout>

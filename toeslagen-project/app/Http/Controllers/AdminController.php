@@ -31,6 +31,23 @@ class AdminController extends Controller
         return back()->with('success', 'De rol van '.$user->name.' is bijgewerkt.');
     }
 
+    public function toggleBlocked(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 422, 'U kunt uw eigen account niet blokkeren.');
+        $user->update(['is_blocked' => ! $user->is_blocked]);
+
+        return back()->with('success', $user->is_blocked ? 'Het account is geblokkeerd.' : 'Het account is gedeblokkeerd.');
+    }
+
+    public function destroyUser(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 422, 'U kunt uw eigen account niet verwijderen.');
+        abort_if($user->isAdmin() && User::where('role', User::ROLE_ADMIN)->count() <= 1, 422, 'De laatste beheerder kan niet worden verwijderd.');
+        $user->delete();
+
+        return back()->with('success', 'Het gebruikersaccount en gekoppelde gegevens zijn verwijderd.');
+    }
+
     public function requests(Request $request): View
     {
         $status = $request->string('status')->toString();

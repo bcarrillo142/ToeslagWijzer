@@ -54,4 +54,30 @@ class ToeslagRequestController extends Controller
 
         return view('aanvraagdetails', compact('toeslagRequest'));
     }
+
+    public function cancel(Request $request, int $id): RedirectResponse
+    {
+        $toeslagRequest = $request->user()->toeslagRequests()->findOrFail($id);
+        abort_unless($toeslagRequest->canBeCancelledBy($request->user()), 403);
+
+        $fromStatus = $toeslagRequest->status;
+        $toeslagRequest->update(['status' => ToeslagRequest::STATUS_GEANNULEERD]);
+        $toeslagRequest->statusHistory()->create([
+            'changed_by' => $request->user()->id,
+            'from_status' => $fromStatus,
+            'to_status' => ToeslagRequest::STATUS_GEANNULEERD,
+            'note' => 'Door de burger geannuleerd.',
+        ]);
+
+        return redirect()->route('aanvragen.details', $toeslagRequest)->with('success', 'Uw aanvraag is geannuleerd.');
+    }
+
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $toeslagRequest = $request->user()->toeslagRequests()->findOrFail($id);
+        abort_unless($toeslagRequest->canBeDeletedBy($request->user()), 403);
+        $toeslagRequest->delete();
+
+        return redirect()->route('aanvragen.index')->with('success', 'Uw onbehandelde aanvraag is verwijderd.');
+    }
 }

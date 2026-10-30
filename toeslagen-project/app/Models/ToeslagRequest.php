@@ -13,6 +13,7 @@ class ToeslagRequest extends Model
     public const STATUS_AANVULLENDE_INFORMATIE = 'aanvullende_informatie_nodig';
     public const STATUS_GOEDGEKEURD = 'goedgekeurd';
     public const STATUS_AFGEWEZEN = 'afgewezen';
+    public const STATUS_GEANNULEERD = 'geannuleerd';
 
     protected $fillable = ['calculation_id', 'allowance_slug', 'benefit_year', 'calculation_year', 'status', 'eligibility_status', 'estimated_monthly_amount', 'estimated_period_amount', 'payment_frequency', 'data', 'submitted_at', 'reviewed_by', 'reviewed_at', 'review_note'];
     protected function casts(): array { return ['data' => 'array', 'benefit_year' => 'integer', 'calculation_year' => 'integer', 'submitted_at' => 'datetime', 'reviewed_at' => 'datetime', 'estimated_monthly_amount' => 'decimal:2', 'estimated_period_amount' => 'decimal:2']; }
@@ -27,7 +28,7 @@ class ToeslagRequest extends Model
         return [
             self::STATUS_CONCEPT => 'Concept', self::STATUS_INGEDIEND => 'Ingediend',
             self::STATUS_IN_BEHANDELING => 'In behandeling', self::STATUS_AANVULLENDE_INFORMATIE => 'Aanvullende informatie nodig',
-            self::STATUS_GOEDGEKEURD => 'Goedgekeurd', self::STATUS_AFGEWEZEN => 'Afgewezen',
+            self::STATUS_GOEDGEKEURD => 'Goedgekeurd', self::STATUS_AFGEWEZEN => 'Afgewezen', self::STATUS_GEANNULEERD => 'Geannuleerd',
         ];
     }
 
@@ -42,5 +43,15 @@ class ToeslagRequest extends Model
             self::STATUS_AANVULLENDE_INFORMATIE => $status === self::STATUS_IN_BEHANDELING,
             default => false,
         };
+    }
+
+    public function canBeCancelledBy(User $user): bool
+    {
+        return $this->user_id === $user->id && in_array($this->status, [self::STATUS_INGEDIEND, self::STATUS_IN_BEHANDELING], true);
+    }
+
+    public function canBeDeletedBy(User $user): bool
+    {
+        return $this->user_id === $user->id && $this->status === self::STATUS_INGEDIEND && $this->reviewed_by === null;
     }
 }
